@@ -2,6 +2,7 @@ package com.bridgelabz.mycontactsapp;
 
 import com.bridgelabz.mycontactsapp.auth.AuthenticationContext;
 import com.bridgelabz.mycontactsapp.auth.BasicAuthentication;
+import com.bridgelabz.mycontactsapp.command.*;
 import com.bridgelabz.mycontactsapp.exception.InvalidUserException;
 import com.bridgelabz.mycontactsapp.model.User;
 import com.bridgelabz.mycontactsapp.repository.UserRepository;
@@ -107,9 +108,115 @@ public class Main {
                                 .getName());
 
                 System.out.println("\nLogged In User");
+                System.out.println(sessionManager.getLoggedInUser());
 
-                System.out.println(
-                        sessionManager.getLoggedInUser());
+// --------------------------------------------
+// UC3 : USER PROFILE MANAGEMENT
+// --------------------------------------------
+
+                boolean exit = false;
+
+                while (!exit) {
+
+                    System.out.println("\n========= PROFILE MENU =========");
+                    System.out.println("1. Update Name");
+                    System.out.println("2. Update Email");
+                    System.out.println("3. Change Password");
+                    System.out.println("4. Update Preferences");
+                    System.out.println("5. View Profile");
+                    System.out.println("6. Logout");
+                    System.out.print("Enter your choice : ");
+
+                    int choice = Integer.parseInt(scanner.nextLine());
+
+                    ProfileCommandInvoker invoker =
+                            new ProfileCommandInvoker();
+
+                    switch (choice) {
+
+                        case 1:
+
+                            System.out.print("Enter New Name : ");
+                            String newName = scanner.nextLine();
+
+                            Command updateName =
+                                    new UpdateNameCommand(
+                                            sessionManager.getLoggedInUser(),
+                                            newName);
+
+                            invoker.executeCommand(updateName);
+
+                            break;
+
+                        case 2:
+
+                            System.out.print("Enter New Email : ");
+                            String newEmail = scanner.nextLine();
+
+                            Command updateEmail =
+                                    new UpdateEmailCommand(
+                                            sessionManager.getLoggedInUser(),
+                                            newEmail);
+
+                            invoker.executeCommand(updateEmail);
+
+                            break;
+
+                        case 3:
+
+                            System.out.print("Enter New Password : ");
+                            String newPassword = scanner.nextLine();
+
+                            Command changePassword =
+                                    new ChangePasswordCommand(
+                                            sessionManager.getLoggedInUser(),
+                                            newPassword);
+
+                            invoker.executeCommand(changePassword);
+
+                            break;
+
+                        case 4:
+
+                            System.out.print("Enter Theme (Light/Dark): ");
+                            String theme = scanner.nextLine();
+
+                            System.out.print("Enable Notifications (true/false): ");
+                            boolean notifications =
+                                    Boolean.parseBoolean(scanner.nextLine());
+
+                            Command preferences =
+                                    new UpdatePreferencesCommand(
+                                            sessionManager.getLoggedInUser(),
+                                            theme,
+                                            notifications);
+
+                            invoker.executeCommand(preferences);
+
+                            break;
+
+                        case 5:
+
+                            System.out.println("\n===== USER PROFILE =====");
+                            System.out.println(sessionManager.getLoggedInUser());
+
+                            break;
+
+                        case 6:
+
+                            sessionManager.logout();
+
+                            System.out.println("\nLogged out successfully.");
+
+                            exit = true;
+
+                            break;
+
+                        default:
+
+                            System.out.println("Invalid Choice.");
+                    }
+                }
 
             } else {
 

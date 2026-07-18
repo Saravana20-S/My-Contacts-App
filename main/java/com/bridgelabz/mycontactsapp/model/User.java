@@ -19,6 +19,10 @@ public class User {
     // User type (FREE / PREMIUM)
     private String userType;
 
+    private String theme;
+    private boolean notificationsEnabled;
+
+
     /**
      * Default Constructor
      */
@@ -53,6 +57,12 @@ public class User {
         return userType;
     }
 
+    public String getTheme(){ return theme; }
+
+    public boolean isNotificationsEnabled() {
+        return notificationsEnabled;
+    }
+
     // Setter Methods
 
     public void setName(String name) {
@@ -71,6 +81,10 @@ public class User {
         this.userType = userType;
     }
 
+    public void setTheme(String theme){ this.theme = theme; }
+
+    public void setNotificationsEnabled(Boolean notificationsEnabled){ this.notificationsEnabled = notificationsEnabled;}
+
     /**
      * Display user information.
      * Password is intentionally hidden.
@@ -83,4 +97,6 @@ public class User {
                 "Email     : " + email + "\n" +
                 "User Type : " + userType;
     }
+
+
 }

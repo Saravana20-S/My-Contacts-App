@@ -1,105 +1,153 @@
 package com.bridgelabz.mycontactsapp;
 
+
 import com.bridgelabz.mycontactsapp.auth.AuthenticationContext;
 import com.bridgelabz.mycontactsapp.auth.BasicAuthentication;
 import com.bridgelabz.mycontactsapp.command.*;
 import com.bridgelabz.mycontactsapp.exception.InvalidUserException;
-import com.bridgelabz.mycontactsapp.model.User;
+import com.bridgelabz.mycontactsapp.model.*;
+import com.bridgelabz.mycontactsapp.repository.ContactRepository;
 import com.bridgelabz.mycontactsapp.repository.UserRepository;
+import com.bridgelabz.mycontactsapp.service.ContactService;
 import com.bridgelabz.mycontactsapp.service.UserRegistrationService;
 import com.bridgelabz.mycontactsapp.session.SessionManager;
 
 import java.util.Optional;
 import java.util.Scanner;
 
+
 /**
  * Main class of MyContacts Application.
  *
  * UC1 : User Registration
  * UC2 : User Authentication
+ * UC3 : User Profile Management
+ * UC4 : Create Contact
  */
 public class Main {
 
+
     public static void main(String[] args) {
 
+
         Scanner scanner = new Scanner(System.in);
+
 
         UserRegistrationService registrationService =
                 new UserRegistrationService();
 
-        // Repository to store all users
-        UserRepository repository = new UserRepository();
 
-        // Singleton Session Manager
+        UserRepository userRepository =
+                new UserRepository();
+
+
+        ContactRepository contactRepository =
+                new ContactRepository();
+
+
+        ContactService contactService =
+                new ContactService(contactRepository);
+
+
         SessionManager sessionManager =
                 SessionManager.getInstance();
 
+
+
         try {
+
 
             System.out.println("====================================");
             System.out.println("     MY CONTACTS APPLICATION");
             System.out.println("====================================");
 
-            // -----------------------------
-            // USER REGISTRATION
-            // -----------------------------
+
+
+            // =============================
+            // UC1 USER REGISTRATION
+            // =============================
+
 
             System.out.println("\nUSER REGISTRATION");
+
 
             System.out.print("Enter Name : ");
             String name = scanner.nextLine();
 
+
             System.out.print("Enter Email : ");
             String email = scanner.nextLine();
+
 
             System.out.print("Enter Password : ");
             String password = scanner.nextLine();
 
+
             System.out.print("User Type (FREE/PREMIUM) : ");
             String userType = scanner.nextLine();
 
-            // Register User
-            User user = registrationService.registerUser(
-                    name,
-                    email,
-                    password,
-                    userType);
 
-            // Save user in repository
-            repository.addUser(user);
+
+            User user =
+                    registrationService.registerUser(
+                            name,
+                            email,
+                            password,
+                            userType);
+
+
+
+            userRepository.addUser(user);
+
 
             System.out.println("\nRegistration Successful.");
 
-            // -----------------------------
-            // USER LOGIN
-            // -----------------------------
+
+
+            // =============================
+            // UC2 USER AUTHENTICATION
+            // =============================
+
 
             System.out.println("\nLOGIN");
+
 
             System.out.print("Enter Email : ");
             String loginEmail = scanner.nextLine();
 
+
             System.out.print("Enter Password : ");
             String loginPassword = scanner.nextLine();
 
-            // Strategy Pattern
+
+
             AuthenticationContext context =
                     new AuthenticationContext(
                             new BasicAuthentication());
 
-            // Authenticate user
+
+
             Optional<User> loggedInUser =
                     context.authenticate(
                             loginEmail,
                             loginPassword,
-                            repository);
+                            userRepository);
 
-            if (loggedInUser.isPresent()) {
 
-                // Singleton Pattern
-                sessionManager.login(loggedInUser.get());
 
-                System.out.println("\nLogin Successful!");
+            if(loggedInUser.isPresent()) {
+
+
+
+                sessionManager.login(
+                        loggedInUser.get());
+
+
+
+                System.out.println(
+                        "\nLogin Successful!");
+
+
 
                 System.out.println(
                         "Welcome "
@@ -107,131 +155,377 @@ public class Main {
                                 .getLoggedInUser()
                                 .getName());
 
-                System.out.println("\nLogged In User");
-                System.out.println(sessionManager.getLoggedInUser());
 
-// --------------------------------------------
-// UC3 : USER PROFILE MANAGEMENT
-// --------------------------------------------
 
-                boolean exit = false;
+                boolean logout = false;
 
-                while (!exit) {
 
-                    System.out.println("\n========= PROFILE MENU =========");
-                    System.out.println("1. Update Name");
-                    System.out.println("2. Update Email");
-                    System.out.println("3. Change Password");
-                    System.out.println("4. Update Preferences");
-                    System.out.println("5. View Profile");
-                    System.out.println("6. Logout");
-                    System.out.print("Enter your choice : ");
 
-                    int choice = Integer.parseInt(scanner.nextLine());
+                // =============================
+                // MAIN APPLICATION MENU
+                // =============================
 
-                    ProfileCommandInvoker invoker =
-                            new ProfileCommandInvoker();
 
-                    switch (choice) {
+                while(!logout){
+
+
+                    System.out.println(
+                            "\n========= MY CONTACTS MENU =========");
+
+
+                    System.out.println(
+                            "1. Manage Profile");
+
+
+                    System.out.println(
+                            "2. Create Contact");
+
+
+                    System.out.println(
+                            "3. View Contacts");
+
+
+                    System.out.println(
+                            "4. Logout");
+
+
+                    System.out.print(
+                            "Enter Choice : ");
+
+
+
+                    int choice =
+                            Integer.parseInt(
+                                    scanner.nextLine());
+
+
+
+                    switch(choice){
+
+
+                        // =============================
+                        // UC3 PROFILE MANAGEMENT
+                        // =============================
 
                         case 1:
 
-                            System.out.print("Enter New Name : ");
-                            String newName = scanner.nextLine();
 
-                            Command updateName =
-                                    new UpdateNameCommand(
-                                            sessionManager.getLoggedInUser(),
-                                            newName);
+                            manageProfile(
+                                    scanner,
+                                    sessionManager);
 
-                            invoker.executeCommand(updateName);
 
                             break;
+
+
+
+                        // =============================
+                        // UC4 CREATE CONTACT
+                        // =============================
+
 
                         case 2:
 
-                            System.out.print("Enter New Email : ");
-                            String newEmail = scanner.nextLine();
 
-                            Command updateEmail =
-                                    new UpdateEmailCommand(
-                                            sessionManager.getLoggedInUser(),
-                                            newEmail);
+                            createContact(
+                                    scanner,
+                                    contactService);
 
-                            invoker.executeCommand(updateEmail);
 
                             break;
+
+
 
                         case 3:
 
-                            System.out.print("Enter New Password : ");
-                            String newPassword = scanner.nextLine();
 
-                            Command changePassword =
-                                    new ChangePasswordCommand(
-                                            sessionManager.getLoggedInUser(),
-                                            newPassword);
+                            System.out.println(
+                                    "\nCONTACT LIST");
 
-                            invoker.executeCommand(changePassword);
+
+                            contactRepository
+                                    .getAllContacts()
+                                    .forEach(System.out::println);
+
 
                             break;
+
+
 
                         case 4:
 
-                            System.out.print("Enter Theme (Light/Dark): ");
-                            String theme = scanner.nextLine();
-
-                            System.out.print("Enable Notifications (true/false): ");
-                            boolean notifications =
-                                    Boolean.parseBoolean(scanner.nextLine());
-
-                            Command preferences =
-                                    new UpdatePreferencesCommand(
-                                            sessionManager.getLoggedInUser(),
-                                            theme,
-                                            notifications);
-
-                            invoker.executeCommand(preferences);
-
-                            break;
-
-                        case 5:
-
-                            System.out.println("\n===== USER PROFILE =====");
-                            System.out.println(sessionManager.getLoggedInUser());
-
-                            break;
-
-                        case 6:
 
                             sessionManager.logout();
 
-                            System.out.println("\nLogged out successfully.");
 
-                            exit = true;
+                            logout = true;
+
+
+                            System.out.println(
+                                    "Logged out successfully");
+
 
                             break;
 
+
+
                         default:
 
-                            System.out.println("Invalid Choice.");
+
+                            System.out.println(
+                                    "Invalid Choice");
+
                     }
+
                 }
 
-            } else {
+
+
+            }
+            else{
+
 
                 System.out.println(
-                        "\nInvalid Email or Password.");
+                        "Invalid Email or Password");
 
             }
 
-        } catch (InvalidUserException e) {
 
-            System.out.println(e.getMessage());
 
-        } finally {
+        }
+        catch(InvalidUserException e){
+
+
+            System.out.println(
+                    e.getMessage());
+
+        }
+        finally{
+
 
             scanner.close();
+
         }
+
     }
+
+
+
+    /**
+     * UC3 Profile Management
+     */
+    private static void manageProfile(
+            Scanner scanner,
+            SessionManager sessionManager){
+
+
+
+        ProfileCommandInvoker invoker =
+                new ProfileCommandInvoker();
+
+
+
+        System.out.println(
+                "\n1.Update Name");
+        System.out.println(
+                "2.Update Email");
+        System.out.println(
+                "3.Change Password");
+        System.out.println(
+                "4.Update Preferences");
+
+
+        int choice =
+                Integer.parseInt(
+                        scanner.nextLine());
+
+
+
+        switch(choice){
+
+
+            case 1:
+
+                System.out.print(
+                        "Enter New Name : ");
+
+                invoker.executeCommand(
+                        new UpdateNameCommand(
+                                sessionManager
+                                        .getLoggedInUser(),
+                                scanner.nextLine()));
+
+                break;
+
+
+
+            case 2:
+
+
+                System.out.print(
+                        "Enter New Email : ");
+
+
+                invoker.executeCommand(
+                        new UpdateEmailCommand(
+                                sessionManager
+                                        .getLoggedInUser(),
+                                scanner.nextLine()));
+
+                break;
+
+
+
+            case 3:
+
+
+                System.out.print(
+                        "Enter New Password : ");
+
+
+                invoker.executeCommand(
+                        new ChangePasswordCommand(
+                                sessionManager
+                                        .getLoggedInUser(),
+                                scanner.nextLine()));
+
+                break;
+
+
+
+            case 4:
+
+
+                System.out.print(
+                        "Theme : ");
+
+
+                String theme =
+                        scanner.nextLine();
+
+
+                System.out.print(
+                        "Notifications : ");
+
+
+                boolean notify =
+                        Boolean.parseBoolean(
+                                scanner.nextLine());
+
+
+
+                invoker.executeCommand(
+                        new UpdatePreferencesCommand(
+                                sessionManager
+                                        .getLoggedInUser(),
+                                theme,
+                                notify));
+
+                break;
+
+
+        }
+
+    }
+
+
+
+    /**
+     * UC4 Create Contact
+     */
+    private static void createContact(
+            Scanner scanner,
+            ContactService contactService){
+
+
+
+        System.out.print(
+                "Contact Type (PERSON/ORGANIZATION): ");
+
+        String type =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Name : ");
+
+        String name =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Phone Type : ");
+
+        String phoneType =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Phone Number : ");
+
+        String number =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Email Type : ");
+
+        String emailType =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Email : ");
+
+        String email =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Address : ");
+
+        String address =
+                scanner.nextLine();
+
+
+
+        System.out.print(
+                "Notes : ");
+
+        String notes =
+                scanner.nextLine();
+
+
+
+        Contact contact =
+                contactService.createContact(
+                        type,
+                        name,
+                        new PhoneNumber(
+                                phoneType,
+                                number),
+
+                        new EmailAddress(
+                                emailType,
+                                email),
+
+                        address,
+                        notes);
+
+
+
+        System.out.println(
+                "\nContact Created Successfully");
+
+
+        System.out.println(contact);
+
+    }
+
 }

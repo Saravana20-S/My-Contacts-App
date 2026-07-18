@@ -10,6 +10,7 @@ import com.bridgelabz.mycontactsapp.memento.ContactMemento;
 import com.bridgelabz.mycontactsapp.model.*;
 import com.bridgelabz.mycontactsapp.repository.ContactRepository;
 import com.bridgelabz.mycontactsapp.repository.UserRepository;
+import com.bridgelabz.mycontactsapp.service.ContactDeletionService;
 import com.bridgelabz.mycontactsapp.service.ContactService;
 import com.bridgelabz.mycontactsapp.service.UserRegistrationService;
 import com.bridgelabz.mycontactsapp.session.SessionManager;
@@ -51,6 +52,9 @@ public class Main {
 
         ContactService contactService =
                 new ContactService(contactRepository);
+
+        ContactDeletionService deletionService =
+                new ContactDeletionService(contactRepository);
 
         // UC6 Memento Pattern
         // Stores previous contact states for Undo operation
@@ -188,36 +192,15 @@ public class Main {
                             "\n========= MY CONTACTS MENU =========");
 
 
-                    System.out.println(
-                            "1. Manage Profile");
-
-
-                    System.out.println(
-                            "2. Create Contact");
-
-
-                    System.out.println(
-                            "3. View Contacts");
-
-
-                    System.out.println(
-                            "4. View Contact Details");
-
-
-                    System.out.println(
-                            "5. Edit Contact");
-
-
-                    System.out.println(
-                            "6. Undo Last Edit");
-
-
-                    System.out.println(
-                            "7. Redo Last Edit");
-
-
-                    System.out.println(
-                            "8. Logout");
+                    System.out.println("1. Manage Profile");
+                    System.out.println("2. Create Contact");
+                    System.out.println("3. View Contacts");
+                    System.out.println("4. View Contact Details");
+                    System.out.println("5. Edit Contact");
+                    System.out.println("6. Undo Last Edit");
+                    System.out.println("7. Redo Last Edit");
+                    System.out.println("8. Delete Contact");
+                    System.out.println("9. Logout");
 
 
                     System.out.print(
@@ -333,8 +316,16 @@ public class Main {
 
                             break;
 
-
                         case 8:
+
+                            deleteContact(
+                                    scanner,
+                                    contactRepository,
+                                    deletionService);
+
+                            break;
+
+                        case 9:
 
 
                             sessionManager.logout();
@@ -823,49 +814,22 @@ public class Main {
         if(optionalContact.isPresent()){
 
 
-            Contact contact =
-                    optionalContact.get();
-
-
-
-            System.out.print(
-                    "Enter New Name : ");
-
-
-            String newName =
-                    scanner.nextLine();
-
-
-
-            Command command =
-                    new EditContactCommand(
+            Contact contact = optionalContact.get();
+            System.out.print("Enter New Name : ");
+            String newName = scanner.nextLine();
+            Command command =new EditContactCommand(
                             contact,
                             newName,
                             caretaker);
-
-
-
             // Execute command
             command.execute();
-
-
-
             // Store command for redo
             commandHistory.push(command);
-
-
-
         }
         else{
-
-
-            System.out.println(
-                    "Contact not found");
-
+            System.out.println("Contact not found");
         }
-
     }
-
 
     /**
      * Undo last contact modification
@@ -874,39 +838,15 @@ public class Main {
      */
     private static void undoEdit(
             ContactCaretaker caretaker){
-
-
-
-        ContactMemento memento =
-                caretaker.undo();
-
-
-
-        if(memento != null){
-
-
-            Contact oldContact =
-                    memento.getState();
-
-
-
-            System.out.println(
-                    "\nUndo Successful");
-
-
-            System.out.println(
-                    oldContact);
-
-
+        ContactMemento memento = caretaker.undo();
+        if(memento != null) {
+            Contact oldContact = memento.getState();
+            System.out.println("\nUndo Successful");
+            System.out.println(oldContact);
         }
         else{
-
-
-            System.out.println(
-                    "No operation available for undo");
-
+            System.out.println("No operation available for undo");
         }
-
     }
 
     /**
@@ -916,33 +856,85 @@ public class Main {
      */
     private static void redoEdit(
             CommandHistory history){
-
-
-
-        Command command =
-                history.pop();
-
-
-
+        Command command = history.pop();
         if(command != null){
-
-
             command.execute();
-
-
-            System.out.println(
-                    "Redo Successful");
-
-
+            System.out.println("Redo Successful");
         }
         else{
-
-
-            System.out.println(
-                    "No operation available for redo");
-
+            System.out.println("No operation available for redo");
         }
-
     }
 
+
+    /**
+     * UC7 Delete Contact
+     */
+    private static void deleteContact(
+            Scanner scanner,
+            ContactRepository repository,
+            ContactDeletionService deletionService) {
+        if (repository.getAllContacts().isEmpty()) {
+            System.out.println("\nNo Contacts Available.");
+            return;
+        }
+
+        System.out.println("\nAVAILABLE CONTACTS");
+        repository.getAllContacts()
+                .forEach(contact -> {
+
+                    System.out.println(
+                            "ID : "
+                                    + contact.getContactId());
+                    System.out.println(
+                            "Name : "
+                                    + contact.getName());
+
+                    System.out.println("----------------------");
+                });
+
+        System.out.print("Enter Contact ID : ");
+
+        UUID id = UUID.fromString(scanner.nextLine());
+
+        System.out.println("\nDelete Type");
+
+        System.out.println("1. Soft Delete");
+
+        System.out.println("2. Hard Delete");
+
+        System.out.print("Choice : ");
+
+        int choice =
+                Integer.parseInt(
+                        scanner.nextLine());
+
+        System.out.print(
+                "\nAre you sure (Y/N) : ");
+
+        String confirm =
+                scanner.nextLine();
+
+        if (!confirm.equalsIgnoreCase("Y")) {
+            System.out.println(
+                    "Delete Cancelled.");
+            return;
+        }
+        try {
+            switch (choice) {
+                case 1:
+                    deletionService.softDelete(id);
+                    break;
+                case 2:
+                    deletionService.hardDelete(id);
+                    break;
+                default:
+                    System.out.println(
+                            "Invalid Choice");
+            }
+        } catch (InvalidUserException e) {
+            System.out.println(
+                    e.getMessage());
+        }
+    }
 }

@@ -8,29 +8,24 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Repository class for managing contacts.
- *
- * Currently stores contacts in memory using ArrayList.
- * Later this can be replaced with File or Database storage.
+ * Repository class responsible for
+ * storing Contact objects.
  */
 public class ContactRepository {
 
-
-    // List to store all contacts
+    // In-memory contact storage
     private final List<Contact> contacts;
 
-
     /**
-     * Constructor initializes contact list.
+     * Constructor
      */
     public ContactRepository() {
 
         contacts = new ArrayList<>();
     }
 
-
     /**
-     * Adds a new contact.
+     * Adds a contact.
      *
      * @param contact Contact object
      */
@@ -39,51 +34,102 @@ public class ContactRepository {
         contacts.add(contact);
     }
 
-
     /**
-     * Returns all contacts.
+     * Returns only active contacts.
      *
-     * @return List of contacts
+     * Soft deleted contacts
+     * are not returned.
+     *
+     * @return active contacts
      */
     public List<Contact> getAllContacts() {
 
-        return contacts;
+        List<Contact> activeContacts =
+                new ArrayList<>();
+
+        for (Contact contact : contacts) {
+
+            if (!contact.isDeleted()) {
+
+                activeContacts.add(contact);
+            }
+        }
+
+        return activeContacts;
     }
 
+    /**
+     * Returns deleted contacts.
+     *
+     * @return deleted contacts
+     */
+    public List<Contact> getDeletedContacts() {
+
+        List<Contact> deletedContacts =
+                new ArrayList<>();
+
+        for (Contact contact : contacts) {
+
+            if (contact.isDeleted()) {
+
+                deletedContacts.add(contact);
+            }
+        }
+
+        return deletedContacts;
+    }
 
     /**
-     * Finds contact using UUID.
+     * Finds contact by UUID.
      *
-     * @param id Contact ID
-     * @return Optional Contact
+     * @param id contact id
+     * @return Optional<Contact>
      */
     public Optional<Contact> findById(UUID id) {
 
+        for (Contact contact : contacts) {
 
-        for(Contact contact : contacts) {
-
-
-            if(contact.getContactId().equals(id)) {
+            if (contact.getContactId().equals(id)) {
 
                 return Optional.of(contact);
             }
         }
 
-
         return Optional.empty();
     }
 
+    /**
+     * Performs Soft Delete.
+     *
+     * Contact remains in memory.
+     *
+     * @param id contact id
+     */
+    public void softDelete(UUID id) {
+
+        Optional<Contact> optional =
+                findById(id);
+
+        if (optional.isPresent()) {
+
+            optional.get().setDeleted(true);
+        }
+    }
 
     /**
-     * Deletes a contact.
+     * Performs Hard Delete.
      *
-     * @param id Contact ID
+     * Removes contact permanently.
+     *
+     * @param id contact id
      */
-    public void deleteContact(UUID id) {
-
+    public void hardDelete(UUID id) {
 
         contacts.removeIf(
-                contact -> contact.getContactId().equals(id)
+                contact ->
+                        contact.getContactId()
+                                .equals(id)
         );
     }
+
 }

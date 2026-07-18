@@ -36,6 +36,8 @@ public class Contact {
     // Updated Timestamp
     private LocalDateTime updatedAt;
 
+    private boolean deleted;
+
     /**
      * Default Constructor
      */
@@ -50,6 +52,8 @@ public class Contact {
         createdAt = LocalDateTime.now();
 
         updatedAt = LocalDateTime.now();
+
+        deleted = false;
     }
 
 
@@ -135,9 +139,17 @@ public class Contact {
         return name;
     }
 
+    public boolean isDeleted() {
+        return deleted;
+    }
+
     public void setName(String name) {
         this.name = name;
         updatedAt = LocalDateTime.now();
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
     }
 
     public List<PhoneNumber> getPhoneNumbers() {
@@ -210,6 +222,7 @@ public class Contact {
                 "\nAddress        : " + address +
                 "\nNotes          : " + notes +
                 "\nCreated At     : " + createdAt +
-                "\nUpdated At     : " + updatedAt;
+                "\nUpdated At     : " + updatedAt +
+                "\nDeleted : " + deleted;
     }
 }

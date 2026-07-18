@@ -11,6 +11,8 @@ import com.bridgelabz.mycontactsapp.repository.UserRepository;
 import com.bridgelabz.mycontactsapp.service.ContactService;
 import com.bridgelabz.mycontactsapp.service.UserRegistrationService;
 import com.bridgelabz.mycontactsapp.session.SessionManager;
+import com.bridgelabz.mycontactsapp.decorator.*;
+import java.util.UUID;
 
 import java.util.Optional;
 import java.util.Scanner;
@@ -186,6 +188,9 @@ public class Main {
 
 
                     System.out.println(
+                            "4. View Contact Details");
+
+                    System.out.println(
                             "4. Logout");
 
 
@@ -252,7 +257,23 @@ public class Main {
 
 
 
+                        // =============================
+                        // UC5 VIEW CONTACT DETAILS
+                            // =============================
+
                         case 4:
+
+
+                            viewContactDetails(
+                                    scanner,
+                                    contactRepository);
+
+
+                            break;
+
+
+
+                        case 5:
 
 
                             sessionManager.logout();
@@ -525,6 +546,168 @@ public class Main {
 
 
         System.out.println(contact);
+
+    }
+
+
+    /**
+     * UC5 View Contact Details
+     *
+     * Uses Decorator Pattern
+     * for different display formats.
+     */
+    private static void viewContactDetails(
+            Scanner scanner,
+            ContactRepository contactRepository){
+
+
+
+        System.out.println("\nAVAILABLE CONTACTS");
+
+
+        contactRepository
+                .getAllContacts()
+                .forEach(contact -> {
+
+                    System.out.println(
+                            "ID : "
+                                    + contact.getContactId());
+
+                    System.out.println(
+                            "Name : "
+                                    + contact.getName());
+
+                    System.out.println("----------------");
+
+                });
+
+
+
+        System.out.print(
+                "\nEnter Contact ID : ");
+
+
+        String id =
+                scanner.nextLine();
+
+
+
+        Optional<Contact> optionalContact =
+                contactRepository.findById(
+                        UUID.fromString(id));
+
+
+
+        if(optionalContact.isPresent()){
+
+
+
+            Contact contact =
+                    optionalContact.get();
+
+
+
+            System.out.println(
+                    "\nSelect View Type");
+
+
+            System.out.println(
+                    "1. Normal View");
+
+
+            System.out.println(
+                    "2. Uppercase View");
+
+
+            System.out.println(
+                    "3. Mask Email View");
+
+
+            System.out.print(
+                    "Choice : ");
+
+
+            int choice =
+                    Integer.parseInt(
+                            scanner.nextLine());
+
+
+
+            ContactView view;
+
+
+
+            switch(choice){
+
+
+
+                case 1:
+
+
+                    view =
+                            new BasicContactView(
+                                    contact);
+
+
+                    break;
+
+
+
+                case 2:
+
+
+                    view =
+                            new UpperCaseDecorator(
+                                    new BasicContactView(
+                                            contact));
+
+
+                    break;
+
+
+
+                case 3:
+
+
+                    view =
+                            new MaskedEmailDecorator(
+                                    new BasicContactView(
+                                            contact));
+
+
+                    break;
+
+
+
+                default:
+
+
+                    System.out.println(
+                            "Invalid View Type");
+
+
+                    return;
+
+            }
+
+
+
+            System.out.println(
+                    "\n========= CONTACT DETAILS =========");
+
+
+            System.out.println(
+                    view.display());
+
+
+        }
+        else{
+
+
+            System.out.println(
+                    "Contact not found.");
+
+        }
 
     }
 

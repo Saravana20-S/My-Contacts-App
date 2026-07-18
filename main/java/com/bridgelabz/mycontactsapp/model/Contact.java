@@ -10,7 +10,7 @@ import java.util.UUID;
  *
  * Common properties are stored here.
  */
-public abstract class Contact {
+public class Contact {
 
     // Unique Contact ID
     private UUID contactId;
@@ -51,6 +51,79 @@ public abstract class Contact {
 
         updatedAt = LocalDateTime.now();
     }
+
+
+    /**
+     * Copy Constructor
+     *
+     * Creates deep copy of Contact object.
+     *
+     * Used by Memento Pattern.
+     */
+    public Contact(Contact contact){
+
+
+        this.contactId =
+                UUID.randomUUID();
+
+
+
+        this.name =
+                contact.name;
+
+
+
+        this.phoneNumbers =
+                new ArrayList<>();
+
+
+        contact.phoneNumbers
+                .forEach(phone -> {
+
+
+                    this.phoneNumbers.add(
+                            new PhoneNumber(
+                                    phone.getType(),
+                                    phone.getNumber()));
+
+                });
+
+
+
+        this.emailAddresses =
+                new ArrayList<>();
+
+
+        contact.emailAddresses
+                .forEach(email -> {
+
+
+                    this.emailAddresses.add(
+                            new EmailAddress(
+                                    email.getType(),
+                                    email.getEmail()));
+
+                });
+
+
+
+        this.address =
+                contact.address;
+
+
+        this.notes =
+                contact.notes;
+
+
+        this.createdAt =
+                contact.createdAt;
+
+
+        this.updatedAt =
+                LocalDateTime.now();
+
+    }
+
 
     // Getters & Setters
 

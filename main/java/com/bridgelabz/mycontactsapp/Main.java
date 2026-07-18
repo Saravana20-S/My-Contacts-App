@@ -5,6 +5,8 @@ import com.bridgelabz.mycontactsapp.auth.AuthenticationContext;
 import com.bridgelabz.mycontactsapp.auth.BasicAuthentication;
 import com.bridgelabz.mycontactsapp.command.*;
 import com.bridgelabz.mycontactsapp.exception.InvalidUserException;
+import com.bridgelabz.mycontactsapp.memento.ContactCaretaker;
+import com.bridgelabz.mycontactsapp.memento.ContactMemento;
 import com.bridgelabz.mycontactsapp.model.*;
 import com.bridgelabz.mycontactsapp.repository.ContactRepository;
 import com.bridgelabz.mycontactsapp.repository.UserRepository;
@@ -49,6 +51,17 @@ public class Main {
 
         ContactService contactService =
                 new ContactService(contactRepository);
+
+        // UC6 Memento Pattern
+        // Stores previous contact states for Undo operation
+        ContactCaretaker caretaker =
+                new ContactCaretaker();
+
+
+        // UC6 Command Pattern
+        // Stores executed commands for Redo operation
+        CommandHistory commandHistory =
+                new CommandHistory();
 
 
         SessionManager sessionManager =
@@ -190,8 +203,21 @@ public class Main {
                     System.out.println(
                             "4. View Contact Details");
 
+
                     System.out.println(
-                            "4. Logout");
+                            "5. Edit Contact");
+
+
+                    System.out.println(
+                            "6. Undo Last Edit");
+
+
+                    System.out.println(
+                            "7. Redo Last Edit");
+
+
+                    System.out.println(
+                            "8. Logout");
 
 
                     System.out.print(
@@ -272,8 +298,43 @@ public class Main {
                             break;
 
 
+                        // =============================
+                        // UC6 EDIT CONTACT
+                        // =============================
 
                         case 5:
+                            editContact(
+                                    scanner,
+                                    contactRepository,
+                                    caretaker,
+                                    commandHistory);
+
+
+                            break;
+                        // =============================
+                        // UC6 UNDO
+                        // =============================
+
+                        case 6:
+                            undoEdit(
+                                    caretaker);
+                            break;
+
+                        // =============================
+                        // UC6 REDO
+                        // =============================
+
+                        case 7:
+
+
+                            redoEdit(
+                                    commandHistory);
+
+
+                            break;
+
+
+                        case 8:
 
 
                             sessionManager.logout();
@@ -706,6 +767,179 @@ public class Main {
 
             System.out.println(
                     "Contact not found.");
+
+        }
+
+    }
+
+
+    /**
+     * UC6 Edit Contact
+     *
+     * Uses Command Pattern
+     * and Memento Pattern.
+     */
+    private static void editContact(
+            Scanner scanner,
+            ContactRepository repository,
+            ContactCaretaker caretaker,
+            CommandHistory commandHistory){
+
+
+
+        System.out.println("\nCONTACT LIST");
+
+
+        repository.getAllContacts()
+                .forEach(contact -> {
+
+                    System.out.println(
+                            "ID : "
+                                    + contact.getContactId());
+
+                    System.out.println(
+                            "Name : "
+                                    + contact.getName());
+
+                });
+
+
+
+        System.out.print(
+                "\nEnter Contact ID : ");
+
+
+        UUID id =
+                UUID.fromString(
+                        scanner.nextLine());
+
+
+
+        Optional<Contact> optionalContact =
+                repository.findById(id);
+
+
+
+        if(optionalContact.isPresent()){
+
+
+            Contact contact =
+                    optionalContact.get();
+
+
+
+            System.out.print(
+                    "Enter New Name : ");
+
+
+            String newName =
+                    scanner.nextLine();
+
+
+
+            Command command =
+                    new EditContactCommand(
+                            contact,
+                            newName,
+                            caretaker);
+
+
+
+            // Execute command
+            command.execute();
+
+
+
+            // Store command for redo
+            commandHistory.push(command);
+
+
+
+        }
+        else{
+
+
+            System.out.println(
+                    "Contact not found");
+
+        }
+
+    }
+
+
+    /**
+     * Undo last contact modification
+     *
+     * Uses Memento Pattern
+     */
+    private static void undoEdit(
+            ContactCaretaker caretaker){
+
+
+
+        ContactMemento memento =
+                caretaker.undo();
+
+
+
+        if(memento != null){
+
+
+            Contact oldContact =
+                    memento.getState();
+
+
+
+            System.out.println(
+                    "\nUndo Successful");
+
+
+            System.out.println(
+                    oldContact);
+
+
+        }
+        else{
+
+
+            System.out.println(
+                    "No operation available for undo");
+
+        }
+
+    }
+
+    /**
+     * Redo last command
+     *
+     * Uses Command Pattern
+     */
+    private static void redoEdit(
+            CommandHistory history){
+
+
+
+        Command command =
+                history.pop();
+
+
+
+        if(command != null){
+
+
+            command.execute();
+
+
+            System.out.println(
+                    "Redo Successful");
+
+
+        }
+        else{
+
+
+            System.out.println(
+                    "No operation available for redo");
 
         }
 

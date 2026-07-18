@@ -1,17 +1,21 @@
 package com.bridgelabz.mycontactsapp;
 
+import com.bridgelabz.mycontactsapp.auth.AuthenticationContext;
+import com.bridgelabz.mycontactsapp.auth.BasicAuthentication;
 import com.bridgelabz.mycontactsapp.exception.InvalidUserException;
 import com.bridgelabz.mycontactsapp.model.User;
+import com.bridgelabz.mycontactsapp.repository.UserRepository;
 import com.bridgelabz.mycontactsapp.service.UserRegistrationService;
+import com.bridgelabz.mycontactsapp.session.SessionManager;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 /**
- * Entry point of MyContacts App.
+ * Main class of MyContacts Application.
  *
- * Demonstrates UC-01:
- * User Registration using
- * Builder Pattern + Factory Pattern.
+ * UC1 : User Registration
+ * UC2 : User Authentication
  */
 public class Main {
 
@@ -19,44 +23,103 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
-        UserRegistrationService service =
+        UserRegistrationService registrationService =
                 new UserRegistrationService();
+
+        // Repository to store all users
+        UserRepository repository = new UserRepository();
+
+        // Singleton Session Manager
+        SessionManager sessionManager =
+                SessionManager.getInstance();
 
         try {
 
-            System.out.println("=================================");
-            System.out.println("      MyContacts Registration");
-            System.out.println("=================================");
+            System.out.println("====================================");
+            System.out.println("     MY CONTACTS APPLICATION");
+            System.out.println("====================================");
 
-            // Read user name
+            // -----------------------------
+            // USER REGISTRATION
+            // -----------------------------
+
+            System.out.println("\nUSER REGISTRATION");
+
             System.out.print("Enter Name : ");
             String name = scanner.nextLine();
 
-            // Read email
             System.out.print("Enter Email : ");
             String email = scanner.nextLine();
 
-            // Read password
             System.out.print("Enter Password : ");
             String password = scanner.nextLine();
 
-            // Read user type
             System.out.print("User Type (FREE/PREMIUM) : ");
             String userType = scanner.nextLine();
 
-            // Register user
-            User user = service.registerUser(
+            // Register User
+            User user = registrationService.registerUser(
                     name,
                     email,
                     password,
                     userType);
 
-            System.out.println("\nRegistration Successful!\n");
-            System.out.println(user);
+            // Save user in repository
+            repository.addUser(user);
+
+            System.out.println("\nRegistration Successful.");
+
+            // -----------------------------
+            // USER LOGIN
+            // -----------------------------
+
+            System.out.println("\nLOGIN");
+
+            System.out.print("Enter Email : ");
+            String loginEmail = scanner.nextLine();
+
+            System.out.print("Enter Password : ");
+            String loginPassword = scanner.nextLine();
+
+            // Strategy Pattern
+            AuthenticationContext context =
+                    new AuthenticationContext(
+                            new BasicAuthentication());
+
+            // Authenticate user
+            Optional<User> loggedInUser =
+                    context.authenticate(
+                            loginEmail,
+                            loginPassword,
+                            repository);
+
+            if (loggedInUser.isPresent()) {
+
+                // Singleton Pattern
+                sessionManager.login(loggedInUser.get());
+
+                System.out.println("\nLogin Successful!");
+
+                System.out.println(
+                        "Welcome "
+                                + sessionManager
+                                .getLoggedInUser()
+                                .getName());
+
+                System.out.println("\nLogged In User");
+
+                System.out.println(
+                        sessionManager.getLoggedInUser());
+
+            } else {
+
+                System.out.println(
+                        "\nInvalid Email or Password.");
+
+            }
 
         } catch (InvalidUserException e) {
 
-            System.out.println("\nRegistration Failed!");
             System.out.println(e.getMessage());
 
         } finally {

@@ -2,9 +2,9 @@ package com.bridgelabz.mycontactsapp.model;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+
+import com.bridgelabz.mycontactsapp.tag.Tag;
 
 /**
  * Parent class for all contact types.
@@ -39,7 +39,8 @@ public class Contact {
 
     private boolean deleted;
 
-    private List<String> tags;
+    private Set<Tag> tags =
+            new HashSet<>();
 
     private int contactCount;
 
@@ -233,13 +234,7 @@ public class Contact {
                 "\nDeleted : " + deleted;
     }
 
-    public List<String> getTags() {
-        return tags;
-    }
 
-    public void setTags(List<String> tags) {
-        this.tags = tags;
-    }
 
     public int getContactCount() {
         return contactCount;
@@ -256,5 +251,13 @@ public class Contact {
 
     public void setCreatedDate(OffsetDateTime createdDate) {
         this.createdDate = createdDate;
+    }
+
+    public Set<Tag> getTags() {
+        return tags;
+    }
+
+    public void setTags(Set<Tag> tags) {
+        this.tags = tags;
     }
 }

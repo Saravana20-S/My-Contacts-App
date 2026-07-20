@@ -21,6 +21,13 @@ import com.bridgelabz.mycontactsapp.service.ContactSearchService;
 import com.bridgelabz.mycontactsapp.filter.*;
 import com.bridgelabz.mycontactsapp.service.ContactFilterService;
 
+import com.bridgelabz.mycontactsapp.tag.Tag;
+import com.bridgelabz.mycontactsapp.tag.TagRepository;
+import com.bridgelabz.mycontactsapp.tag.TagService;
+
+import java.util.Set;
+
+
 import java.time.LocalDate;
 
 import java.util.ArrayList;
@@ -67,6 +74,13 @@ public class Main {
 
         ContactFilterService contactFilterService =
                 new ContactFilterService(contactRepository);
+
+        // UC11
+        TagRepository tagRepository =
+                new TagRepository();
+
+        TagService tagService =
+                new TagService(tagRepository);
 
         ContactDeletionService deletionService = new ContactDeletionService(contactRepository);
 
@@ -183,8 +197,8 @@ public class Main {
                     System.out.println("9. Bulk Operations");
                     System.out.println("10. Search Contacts");
                     System.out.println("11. Advanced Filter");
-                    System.out.println("12. Logout");
-
+                    System.out.println("12. Manage Tags");
+                    System.out.println("13. Logout");
 
                     System.out.print("Enter Choice : ");
 
@@ -309,6 +323,16 @@ public class Main {
                             break;
 
                         case 12:
+
+                            manageTags(
+                                    scanner,
+                                    contactRepository,
+                                    tagService,
+                                    tagRepository);
+
+                            break;
+
+                        case 13:
 
 
                             sessionManager.logout();
@@ -990,6 +1014,128 @@ public class Main {
                 "\n===== FILTERED CONTACTS =====");
 
         contacts.forEach(System.out::println);
+
+    }
+    /**
+     * UC11 Create and Manage Tags
+     */
+    private static void manageTags(
+            Scanner scanner,
+            ContactRepository repository,
+            TagService tagService,
+            TagRepository tagRepository) {
+
+        System.out.println("\n====== TAG MENU ======");
+
+        System.out.println("1. Create Tag");
+        System.out.println("2. Assign Tag");
+        System.out.println("3. View Tags");
+
+        System.out.print("Enter Choice : ");
+
+        int choice =
+                Integer.parseInt(scanner.nextLine());
+
+        switch (choice) {
+
+            case 1:
+
+                System.out.print(
+                        "Enter Tag Name : ");
+
+                String tagName =
+                        scanner.nextLine();
+
+                Tag tag =
+                        tagService.createTag(tagName);
+
+                System.out.println(
+                        "Tag Created : "
+                                + tag);
+
+                break;
+
+            case 2:
+
+                if (repository.getAllContacts().isEmpty()) {
+
+                    System.out.println(
+                            "No Contacts Available.");
+
+                    return;
+
+                }
+
+                System.out.println(
+                        "\nAVAILABLE CONTACTS");
+
+                repository.getAllContacts()
+                        .forEach(contact -> {
+
+                            System.out.println(
+                                    contact.getContactId()
+                                            + " - "
+                                            + contact.getName());
+
+                        });
+
+                System.out.print(
+                        "\nEnter Contact ID : ");
+
+                UUID id =
+                        UUID.fromString(
+                                scanner.nextLine());
+
+                System.out.print(
+                        "Enter Tag Name : ");
+
+                String assignTag =
+                        scanner.nextLine();
+
+                repository.findById(id)
+                        .ifPresent(contact -> {
+
+                            Tag sharedTag =
+                                    tagService.createTag(assignTag);
+
+                            tagService.assignTag(
+                                    contact,
+                                    sharedTag);
+
+                            System.out.println(
+                                    "Tag Assigned Successfully.");
+
+                        });
+
+                break;
+
+            case 3:
+
+                System.out.println(
+                        "\nAVAILABLE TAGS");
+
+                Set<Tag> tags =
+                        tagRepository.getTags();
+
+                if (tags.isEmpty()) {
+
+                    System.out.println(
+                            "No Tags Created.");
+
+                } else {
+
+                    tags.forEach(System.out::println);
+
+                }
+
+                break;
+
+            default:
+
+                System.out.println(
+                        "Invalid Choice");
+
+        }
 
     }
 }

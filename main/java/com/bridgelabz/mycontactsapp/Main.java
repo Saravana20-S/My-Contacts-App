@@ -17,6 +17,7 @@ import com.bridgelabz.mycontactsapp.session.SessionManager;
 import com.bridgelabz.mycontactsapp.decorator.*;
 import com.bridgelabz.mycontactsapp.composite.ContactGroup;
 import com.bridgelabz.mycontactsapp.service.BulkOperationService;
+import com.bridgelabz.mycontactsapp.service.ContactSearchService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,8 +54,12 @@ public class Main {
 
 
         ContactService contactService = new ContactService(contactRepository);
+
         BulkOperationService bulkOperationService =
                 new BulkOperationService(contactRepository);
+
+        ContactSearchService contactSearchService =
+                new ContactSearchService(contactRepository);
 
         ContactDeletionService deletionService = new ContactDeletionService(contactRepository);
 
@@ -169,7 +174,8 @@ public class Main {
                     System.out.println("7. Redo Last Edit");
                     System.out.println("8. Delete Contact");
                     System.out.println("9. Bulk Operations");
-                    System.out.println("10. Logout");
+                    System.out.println("10. Search Contacts");
+                    System.out.println("11. Logout");
 
 
                     System.out.print("Enter Choice : ");
@@ -277,7 +283,16 @@ public class Main {
 
                             break;
 
+
                         case 10:
+
+                            searchContacts(
+                                    scanner,
+                                    contactSearchService);
+
+                            break;
+
+                        case 11:
 
 
                             sessionManager.logout();
@@ -816,6 +831,38 @@ public class Main {
                 System.out.println("Invalid Choice");
 
         }
+
+    }
+
+
+    /**
+     * UC9 Search Contacts
+     */
+    private static void searchContacts(
+            Scanner scanner,
+            ContactSearchService searchService) {
+
+        System.out.println("\n========= SEARCH CONTACT =========");
+
+        System.out.print("Enter Name / Phone / Email / Tag : ");
+
+        String keyword =
+                scanner.nextLine();
+
+        List<Contact> results =
+                searchService.search(keyword);
+
+        if (results.isEmpty()) {
+
+            System.out.println("\nNo Contact Found.");
+
+            return;
+
+        }
+
+        System.out.println("\nMatching Contacts");
+
+        results.forEach(System.out::println);
 
     }
 }

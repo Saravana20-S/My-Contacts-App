@@ -38,6 +38,8 @@ public class Contact {
 
     private boolean deleted;
 
+    private List<String> tags;
+
     /**
      * Default Constructor
      */
@@ -224,5 +226,13 @@ public class Contact {
                 "\nCreated At     : " + createdAt +
                 "\nUpdated At     : " + updatedAt +
                 "\nDeleted : " + deleted;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
     }
 }

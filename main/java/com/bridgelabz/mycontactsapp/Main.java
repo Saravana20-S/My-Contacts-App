@@ -18,6 +18,10 @@ import com.bridgelabz.mycontactsapp.decorator.*;
 import com.bridgelabz.mycontactsapp.composite.ContactGroup;
 import com.bridgelabz.mycontactsapp.service.BulkOperationService;
 import com.bridgelabz.mycontactsapp.service.ContactSearchService;
+import com.bridgelabz.mycontactsapp.filter.*;
+import com.bridgelabz.mycontactsapp.service.ContactFilterService;
+
+import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,6 +64,9 @@ public class Main {
 
         ContactSearchService contactSearchService =
                 new ContactSearchService(contactRepository);
+
+        ContactFilterService contactFilterService =
+                new ContactFilterService(contactRepository);
 
         ContactDeletionService deletionService = new ContactDeletionService(contactRepository);
 
@@ -175,7 +182,8 @@ public class Main {
                     System.out.println("8. Delete Contact");
                     System.out.println("9. Bulk Operations");
                     System.out.println("10. Search Contacts");
-                    System.out.println("11. Logout");
+                    System.out.println("11. Advanced Filter");
+                    System.out.println("12. Logout");
 
 
                     System.out.print("Enter Choice : ");
@@ -293,6 +301,14 @@ public class Main {
                             break;
 
                         case 11:
+
+                            advancedFilter(
+                                    scanner,
+                                    contactFilterService);
+
+                            break;
+
+                        case 12:
 
 
                             sessionManager.logout();
@@ -863,6 +879,117 @@ public class Main {
         System.out.println("\nMatching Contacts");
 
         results.forEach(System.out::println);
+
+    }
+
+
+
+    /**
+     * UC10 Advanced Filtering
+     */
+    private static void advancedFilter(
+            Scanner scanner,
+            ContactFilterService filterService) {
+
+        CompositeFilter filter =
+                new CompositeFilter();
+
+        System.out.print(
+                "Filter By Tag? (y/n) : ");
+
+        if(scanner.nextLine().equalsIgnoreCase("y")){
+
+            System.out.print("Enter Tag : ");
+
+            filter.addFilter(
+
+                    new TagFilterStrategy(
+                            scanner.nextLine()));
+
+        }
+
+        System.out.print(
+                "Filter By Date? (y/n) : ");
+
+        if(scanner.nextLine().equalsIgnoreCase("y")){
+
+            System.out.print(
+                    "Enter Date (yyyy-MM-dd): ");
+
+            LocalDate date =
+                    LocalDate.parse(scanner.nextLine());
+
+            filter.addFilter(
+
+                    new DateAddedFilterStrategy(date));
+
+        }
+
+        System.out.print(
+                "Frequently Contacted Only? (y/n): ");
+
+        if(scanner.nextLine().equalsIgnoreCase("y")){
+
+            filter.addFilter(
+
+                    new FrequentlyContactedFilterStrategy());
+
+        }
+
+        List<Contact> contacts =
+
+                filterService.applyFilters(filter);
+
+        System.out.println("\nSort By");
+
+        System.out.println("1. Name");
+        System.out.println("2. Date");
+        System.out.println("3. Frequency");
+
+        int choice =
+                Integer.parseInt(scanner.nextLine());
+
+        SortStrategy strategy;
+
+        switch(choice){
+
+            case 1:
+
+                strategy =
+                        new NameSortStrategy();
+
+                break;
+
+            case 2:
+
+                strategy =
+                        new DateSortStrategy();
+
+                break;
+
+            case 3:
+
+                strategy =
+                        new FrequencySortStrategy();
+
+                break;
+
+            default:
+
+                strategy =
+                        new NameSortStrategy();
+
+        }
+
+        contacts =
+                filterService.sortContacts(
+                        contacts,
+                        strategy);
+
+        System.out.println(
+                "\n===== FILTERED CONTACTS =====");
+
+        contacts.forEach(System.out::println);
 
     }
 }

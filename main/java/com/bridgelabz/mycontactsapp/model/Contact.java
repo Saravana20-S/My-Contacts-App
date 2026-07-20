@@ -1,6 +1,7 @@
 package com.bridgelabz.mycontactsapp.model;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -39,6 +40,10 @@ public class Contact {
     private boolean deleted;
 
     private List<String> tags;
+
+    private int contactCount;
+
+    private OffsetDateTime createdDate;
 
     /**
      * Default Constructor
@@ -234,5 +239,22 @@ public class Contact {
 
     public void setTags(List<String> tags) {
         this.tags = tags;
+    }
+
+    public int getContactCount() {
+        return contactCount;
+    }
+
+    public void setContactCount(int contactCount) {
+        this.contactCount = contactCount;
+    }
+
+
+    public OffsetDateTime getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(OffsetDateTime createdDate) {
+        this.createdDate = createdDate;
     }
 }

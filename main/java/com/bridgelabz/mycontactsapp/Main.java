@@ -8,6 +8,8 @@ import com.bridgelabz.mycontactsapp.exception.InvalidUserException;
 import com.bridgelabz.mycontactsapp.memento.ContactCaretaker;
 import com.bridgelabz.mycontactsapp.memento.ContactMemento;
 import com.bridgelabz.mycontactsapp.model.*;
+import com.bridgelabz.mycontactsapp.observer.ContactTagObserver;
+import com.bridgelabz.mycontactsapp.observer.TagNotificationService;
 import com.bridgelabz.mycontactsapp.repository.ContactRepository;
 import com.bridgelabz.mycontactsapp.repository.UserRepository;
 import com.bridgelabz.mycontactsapp.service.ContactDeletionService;
@@ -75,12 +77,22 @@ public class Main {
         ContactFilterService contactFilterService =
                 new ContactFilterService(contactRepository);
 
-        // UC11
+
         TagRepository tagRepository =
                 new TagRepository();
 
+
+        TagNotificationService notificationService =
+                new TagNotificationService();
+
         TagService tagService =
-                new TagService(tagRepository);
+                new TagService(
+                        tagRepository,
+                        notificationService);
+
+        notificationService.addObserver(
+                new ContactTagObserver());
+
 
         ContactDeletionService deletionService = new ContactDeletionService(contactRepository);
 
@@ -1059,51 +1071,48 @@ public class Main {
 
                 if (repository.getAllContacts().isEmpty()) {
 
-                    System.out.println(
-                            "No Contacts Available.");
-
+                    System.out.println("No Contacts Available.");
                     return;
-
                 }
 
-                System.out.println(
-                        "\nAVAILABLE CONTACTS");
+                System.out.println("\nAVAILABLE CONTACTS");
 
-                repository.getAllContacts()
-                        .forEach(contact -> {
+                repository.getAllContacts().forEach(contact -> {
 
-                            System.out.println(
-                                    contact.getContactId()
-                                            + " - "
-                                            + contact.getName());
+                    System.out.println(contact.getContactId()
+                            + " - "
+                            + contact.getName());
 
-                        });
+                });
 
-                System.out.print(
-                        "\nEnter Contact ID : ");
+                System.out.print("\nEnter Contact ID : ");
 
                 UUID id =
-                        UUID.fromString(
-                                scanner.nextLine());
-
-                System.out.print(
-                        "Enter Tag Name : ");
-
-                String assignTag =
-                        scanner.nextLine();
+                        UUID.fromString(scanner.nextLine());
 
                 repository.findById(id)
                         .ifPresent(contact -> {
 
-                            Tag sharedTag =
-                                    tagService.createTag(assignTag);
+                            System.out.print("How many tags? : ");
 
-                            tagService.assignTag(
-                                    contact,
-                                    sharedTag);
+                            int count =
+                                    Integer.parseInt(scanner.nextLine());
 
-                            System.out.println(
-                                    "Tag Assigned Successfully.");
+                            for (int i = 1; i <= count; i++) {
+
+                                System.out.print("Enter Tag " + i + " : ");
+
+                                String tagNamee =
+                                        scanner.nextLine();
+
+                                Tag tagg =
+                                        tagService.createTag(tagNamee);
+
+                                tagService.assignTag(contact, tagg);
+
+                            }
+
+                            System.out.println("All Tags Assigned Successfully.");
 
                         });
 

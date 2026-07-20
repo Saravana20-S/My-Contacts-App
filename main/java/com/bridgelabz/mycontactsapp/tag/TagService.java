@@ -1,6 +1,7 @@
 package com.bridgelabz.mycontactsapp.tag;
 
 import com.bridgelabz.mycontactsapp.model.Contact;
+import com.bridgelabz.mycontactsapp.observer.TagNotificationService;
 
 /**
  * Handles Tag Operations.
@@ -9,6 +10,8 @@ public class TagService {
 
     private TagRepository repository;
 
+    private TagNotificationService notificationService;
+
     /**
      * Constructor
      */
@@ -16,6 +19,15 @@ public class TagService {
             TagRepository repository) {
 
         this.repository = repository;
+
+    }
+
+    public TagService(
+            TagRepository repository,
+            TagNotificationService notificationService) {
+
+        this.repository = repository;
+        this.notificationService = notificationService;
 
     }
 
@@ -41,9 +53,13 @@ public class TagService {
 
             Contact contact,
 
-            Tag tag) {
+            Tag tag){
 
         contact.getTags().add(tag);
+
+        notificationService.notifyObservers(
+                contact,
+                tag);
 
     }
 
